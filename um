@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FPA-NJ Event Runway</title>
+</head>
+<body style="margin:0; background:#fff;">
+  <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; color: #111;">
+    <div style="display:flex; gap:16px; align-items:flex-start; flex-wrap: wrap;">
+      <div style="flex: 1 1 520px;">
+        <h2 style="margin: 0 0 6px 0; font-size: 22px;">FPA-NJ Event Runway (At-a-Glance)</h2>
+        <div style="font-size: 14px; line-height: 1.45; color:#333;">
+          This is the shared planning board for upcoming events. The goal is to quickly see which months are crowded, which are quiet, and which events are moving from <span style="font-weight:600;">idea → live</span>.
+        </div>
+      </div>
+
+      <div style="flex: 0 1 360px; border: 1px solid #e6e6e6; border-radius: 10px; padding: 12px 14px; background:#fafafa;">
+        <div style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">Status Key</div>
+        <div style="display:flex; gap:10px; flex-wrap: wrap; font-size: 13px; color:#222;">
+          <span style="display:inline-flex; align-items:center; gap:8px;">
+            <span style="width:10px; height:10px; border-radius: 50%; background:#22c55e; display:inline-block;"></span>
+            <span><b>Green</b>: Live / registerable</span>
+          </span>
+          <span style="display:inline-flex; align-items:center; gap:8px;">
+            <span style="width:10px; height:10px; border-radius: 50%; background:#f59e0b; display:inline-block;"></span>
+            <span><b>Yellow</b>: Planned, still finalizing</span>
+          </span>
+          <span style="display:inline-flex; align-items:center; gap:8px;">
+            <span style="width:10px; height:10px; border-radius: 50%; background:#ef4444; display:inline-block;"></span>
+            <span><b>Red</b>: Idea stage</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div id="densityCard" style="margin-top: 18px; border:1px solid #eee; border-radius: 12px; overflow:hidden;"></div>
+
+    <div id="roadmapCard" style="margin-top: 18px; border:1px solid #eee; border-radius: 12px; overflow:hidden;"></div>
+
+    <div style="margin-top: 14px; font-size: 12px; color:#666;">
+      Tip: This view treats recurring series (Masterminds, Virtual Chapter Gathering) as one “pill” per month.
+      Update the <span style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;">events</span> list and everything updates automatically.
+    </div>
+  </div>
+
+  <script>
+    // Single source of truth
+    // month format: YYYY-MM
+    const events = [
+      // January '26 (4)
+      { month: "2026-01", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-01", title: "Virtual Chapter Gathering", short: "VCG", status: "green", owner: "Joe", format: "Webinar" },
+      { month: "2026-01", title: "Strategic Planning for Advisors (Workshop)", short: "Workshop", status: "green", owner: "Anastasia", format: "In-Person" },
+      { month: "2026-01", title: "New Member Orientation", short: "NMO", status: "green", owner: "Mauro", format: "Webinar" },
+
+      // February '26 (4)
+      { month: "2026-02", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-02", title: "Virtual Chapter Gathering", short: "VCG", status: "green", owner: "Joe", format: "Webinar" },
+      { month: "2026-02", title: "Strategic Planning for Advisors (Debrief)", short: "Debrief", status: "green", owner: "Anastasia", format: "Webinar" },
+      { month: "2026-02", title: "Double Happy Hour (Belmar, Clifton)", short: "Double HH", status: "yellow", owner: "Niraj", format: "In-Person" },
+
+      // March '26 (3)
+      { month: "2026-03", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-03", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+      { month: "2026-03", title: "New Member Orientation", short: "NMO", status: "green", owner: "Mauro + Anastasia", format: "Webinar" },
+
+      // April '26 (3)
+      { month: "2026-04", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-04", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+      { month: "2026-04", title: "Intro to Sandler Sales Training", short: "Sandler Intro", status: "red", owner: "Rob", format: "Webinar" },
+
+      // May '26 (3)
+      { month: "2026-05", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-05", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+      { month: "2026-05", title: "Spring Symposium", short: "Spring Symposium", status: "green", owner: "Carol + Laura", format: "In-Person" },
+
+      // June '26 (3)
+      { month: "2026-06", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-06", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+      { month: "2026-06", title: "Sip & Paint", short: "Sip & Paint", status: "yellow", owner: "Dawn", format: "In-Person" },
+
+      // July '26 (2)
+      { month: "2026-07", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-07", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+
+      // August '26 (3)
+      { month: "2026-08", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-08", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+      { month: "2026-08", title: "So You Want to Join the Board", short: "Join the Board", status: "red", owner: "Joe", format: "Webinar" },
+
+      // September '26 (3)
+      { month: "2026-09", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-09", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+      { month: "2026-09", title: "South Jersey Event", short: "South Jersey", status: "red", owner: "Mauro", format: "In-Person" },
+
+      // October '26 (3)
+      { month: "2026-10", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-10", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+      { month: "2026-10", title: "Fall Forum", short: "Fall Forum", status: "yellow", owner: "Carol", format: "In-Person" },
+
+      // November '26 (3)
+      { month: "2026-11", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-11", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+      { month: "2026-11", title: "Happy Hour with Estate Planning Council of Northern NJ", short: "EPC Happy Hour", status: "red", owner: "Niraj", format: "In-Person" },
+
+      // December '26 (2)
+      { month: "2026-12", title: "Masterminds Group", short: "Masterminds", status: "green", owner: "Laura", format: "Webinar" },
+      { month: "2026-12", title: "Virtual Chapter Gathering", short: "VCG", status: "yellow", owner: "Joe", format: "Webinar" },
+    ];
+
+    const months = [
+      { key: "2026-01", label: "Jan ’26" },
+      { key: "2026-02", label: "Feb ’26" },
+      { key: "2026-03", label: "Mar ’26" },
+      { key: "2026-04", label: "Apr ’26" },
+      { key: "2026-05", label: "May ’26" },
+      { key: "2026-06", label: "Jun ’26" },
+      { key: "2026-07", label: "Jul ’26" },
+      { key: "2026-08", label: "Aug ’26" },
+      { key: "2026-09", label: "Sep ’26" },
+      { key: "2026-10", label: "Oct ’26" },
+      { key: "2026-11", label: "Nov ’26" },
+      { key: "2026-12", label: "Dec ’26" },
+    ];
+
+    const statusMeta = {
+      green:  { dot: "🟢", bg: "#22c55e1a", border: "#22c55e55" },
+      yellow: { dot: "🟡", bg: "#f59e0b1a", border: "#f59e0b55" },
+      red:    { dot: "🔴", bg: "#ef44441a", border: "#ef444455" },
+    };
+
+    const density = events.reduce((acc, e) => {
+      acc[e.month] = (acc[e.month] || 0) + 1;
+      return acc;
+    }, {});
+
+    // Sanity check: prints month counts to the browser console
+    console.log("Event counts by month:", density);
+
+    // Render Density Card
+    const densityCard = document.getElementById("densityCard");
+    densityCard.innerHTML = `
+      <div style="padding: 10px 14px; background:#f7f7f7; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div style="font-weight: 700;">Monthly Density</div>
+        <div style="font-size: 13px; color:#555;">Bars reflect number of events in the month (not exact dates)</div>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(12, 1fr); gap: 0;">
+        ${months.map((m, idx) => {
+          const count = density[m.key] || 0;
+          const bars = Array.from({length: count}).map((_, i) =>
+            `<div style="margin-top:${i === 0 ? 0 : 6}px; height:10px; border-radius:999px; background:#111; opacity:${0.08 + (i * 0.08)};"></div>`
+          ).join("");
+          const borderRight = idx === months.length - 1 ? "" : "border-right:1px solid #eee;";
+          return `
+            <div style="padding: 10px 10px 12px 10px; ${borderRight}">
+              <div style="font-size:12px; font-weight:700; margin-bottom:6px;">${m.label}</div>
+              ${bars || `<div style="height:10px; border-radius:999px; background:#111; opacity:.04;"></div>`}
+              <div style="margin-top:6px; font-size:12px; color:#555;">${count} event${count === 1 ? "" : "s"}</div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+
+    // Render Roadmap Card (month-by-month, pills stacked)
+    const roadmapCard = document.getElementById("roadmapCard");
+    roadmapCard.innerHTML = `
+      <div style="padding: 10px 14px; background:#f7f7f7; border-bottom:1px solid #eee;">
+        <div style="font-weight:700;">Roadmap View (12 months)</div>
+        <div style="font-size: 13px; color:#555; margin-top: 4px;">
+          Each month shows its events as “pills.” Colors indicate status. Owners shown inline.
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <div style="min-width: 980px; display:grid; grid-template-columns: repeat(12, 1fr);">
+          ${months.map((m, idx) => {
+            const monthEvents = events.filter(e => e.month === m.key);
+            const borderRight = idx === months.length - 1 ? "" : "border-right:1px solid #eee;";
+            return `
+              <div style="padding: 12px; ${borderRight}">
+                <div style="font-weight:700; font-size: 13px; margin-bottom: 10px;">${m.label}</div>
+                ${monthEvents.length === 0
+                  ? `<div style="font-size:12px; color:#777;">No events</div>`
+                  : monthEvents.map(e => {
+                      const meta = statusMeta[e.status] || statusMeta.yellow;
+                      return `
+                        <div style="margin-bottom:8px;">
+                          <span title="${e.title}" style="display:inline-block; padding: 7px 10px; border-radius:999px; background:${meta.bg}; border:1px solid ${meta.border}; font-size:12px;">
+                            ${meta.dot} <span style="font-weight:600;">${e.short || e.title}</span>
+                            <span style="color:#555;">| ${e.owner}</span>
+                          </span>
+                          <div style="margin-top:4px; font-size:12px; color:#666;">${e.format}</div>
+                        </div>
+                      `;
+                    }).join("")
+                }
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  </script>
+</body>
+</html>
